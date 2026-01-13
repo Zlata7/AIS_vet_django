@@ -4,9 +4,6 @@ from django.contrib import messages
 from .models import User
 from .forms import UserForm 
 
-
-
-
 # -------------------------
 # Перенаправление после логина
 # -------------------------

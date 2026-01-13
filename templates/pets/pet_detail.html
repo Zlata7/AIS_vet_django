@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Карточка питомца{% endblock %}
+
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Карточка питомца: {{ pet.name }}</h1>
+
+<div class="mb-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div>
+        <p><strong>Имя:</strong> {{ pet.name }}</p>
+        <p><strong>Вид:</strong> {{ pet.species }}</p>
+        <p><strong>Порода:</strong> {{ pet.breed }}</p>
+        <p><strong>Дата рождения:</strong> {% if pet.birth_date %}{{ pet.birth_date|date:"Y-m-d" }}{% else %}-{% endif %}</p>
+        <p><strong>Владелец:</strong> 
+            {% if pet.client %}
+                <a href="{% url 'client_detail' pet.client.pk %}">{{ pet.client.full_name }}</a>
+            {% else %}
+                Не назначен
+            {% endif %}
+        </p>
+        <p><strong>Статус:</strong> {% if pet.is_deleted %}Архив{% else %}Активен{% endif %}</p>
+    </div>
+    <div class="flex flex-col gap-2">
+        <a href="{% url 'pet_edit' pet.pk %}" class="btn btn-warning">Редактировать</a>
+        {% if not pet.is_deleted %}
+        <a href="{% url 'pet_delete' pet.pk %}" class="btn btn-error"
+           onclick="return confirm('Вы уверены, что хотите архивировать этого питомца?')">Архивировать</a>
+        {% endif %}
+        <a href="{% url 'pet_list' %}" class="btn btn-ghost">Назад к списку питомцев</a>
+    </div>
+</div>
+{% endblock %}

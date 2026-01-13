@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Клиенты{% endblock %}
+
+{% block content %}
+<div class="flex justify-between mb-4">
+    <div class="flex gap-2">
+        <!-- Добавить -->
+        <label for="modal-client-form" class="btn btn-primary">Добавить клиента</label>
+
+        <!-- Изменить -->
+        <button id="edit-btn" class="btn btn-warning" disabled>Изменить</button>
+
+        <!-- Архивировать -->
+        <button id="archive-btn" class="btn btn-error" disabled>Архивировать</button>
+
+        <!-- Фильтр -->
+        <label for="modal-filter" class="btn btn-info">Фильтр</label>
+    </div>
+
+    <!-- Поиск -->
+    <input type="text" id="search-box" placeholder="Поиск..." class="input input-bordered" />
+</div>
+
+<table class="table w-full table-zebra">
+    <thead>
+        <tr>
+            <th>
+                <input type="checkbox" id="select-all" />
+            </th>
+            <th>Имя</th>
+            <th>Телефон</th>
+            <th>Email</th>
+            <th>Питомец</th>
+            <th>Кличка</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for client in clients %}
+        <tr data-id="{{ client.pk }}">
+            <td>
+                <input type="checkbox" class="select-item" value="{{ client.pk }}" />
+            </td>
+            <td>
+                <a href="{% url 'client_detail' client.pk %}" class="text-blue-600 hover:underline">{{ client.full_name }}</a>
+            </td>
+            <td>{{ client.phone }}</td>
+            <td>{{ client.email }}</td>
+            <td>
+                {% if client.pets.all %}
+                    {{ client.pets.first.species }}
+                {% else %}
+                    —
+                {% endif %}
+            </td>
+            <td>
+                {% if client.pets.all %}
+                    <a href="{% url 'pet_detail' client.pets.first.pk %}" class="text-blue-600 hover:underline">
+                        {{ client.pets.first.name }}
+                    </a>
+                {% else %}
+                    —
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<!-- Модальное окно формы клиента -->
+<input type="checkbox" id="modal-client-form" class="modal-toggle" />
+<div class="modal">
+    <div class="modal-box w-11/12 max-w-2xl">
+        <h3 class="font-bold text-lg mb-4">Клиент</h3>
+        <div id="client-form-container">
+            <!-- Здесь будет подгружаться форма через AJAX -->
+        </div>
+        <div class="modal-action">
+            <label for="modal-client-form" class="btn">Закрыть</label>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно фильтра -->
+<input type="checkbox" id="modal-filter" class="modal-toggle" />
+<div class="modal">
+    <div class="modal-box w-11/12 max-w-2xl">
+        <h3 class="font-bold text-lg mb-4">Фильтр клиентов</h3>
+        <form id="filter-form" method="get">
+            <div class="grid grid-cols-2 gap-4">
+                <input type="text" name="search_name" placeholder="Имя" class="input input-bordered w-full" value="{{ search_name }}">
+                <input type="text" name="search_phone" placeholder="Телефон" class="input input-bordered w-full" value="{{ search_phone }}">
+                <input type="text" name="search_email" placeholder="Email" class="input input-bordered w-full" value="{{ search_email }}">
+                <input type="text" name="search_address" placeholder="Адрес" class="input input-bordered w-full" value="{{ search_address }}">
+                <input type="text" name="search_pet_name" placeholder="Кличка питомца" class="input input-bordered w-full" value="{{ search_pet_name }}">
+                <input type="text" name="search_pet_species" placeholder="Вид питомца" class="input input-bordered w-full" value="{{ search_pet_species }}">
+                <select name="search_status" class="select select-bordered w-full">
+                    <option value="active" {% if search_status == 'active' %}selected{% endif %}>Активные</option>
+                    <option value="archived" {% if search_status == 'archived' %}selected{% endif %}>Архивированные</option>
+                    <option value="all" {% if search_status == 'all' %}selected{% endif %}>Все</option>
+                </select>
+            </div>
+            <div class="modal-action mt-4">
+                <button type="submit" class="btn btn-primary">Применить</button>
+                <label for="modal-filter" class="btn">Закрыть</label>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const selectAll = document.getElementById('select-all');
+const checkboxes = document.querySelectorAll('.select-item');
+const editBtn = document.getElementById('edit-btn');
+const archiveBtn = document.getElementById('archive-btn');
+
+function updateButtons() {
+    const selected = Array.from(checkboxes).filter(cb => cb.checked);
+    editBtn.disabled = selected.length !== 1; // редактировать можно только одну запись
+    archiveBtn.disabled = selected.length === 0;
+}
+
+selectAll.addEventListener('change', () => {
+    checkboxes.forEach(cb => cb.checked = selectAll.checked);
+    updateButtons();
+});
+
+checkboxes.forEach(cb => {
+    cb.addEventListener('change', updateButtons);
+});
+
+// Кнопка редактирования: открываем модальное окно и подгружаем форму
+editBtn.addEventListener('click', () => {
+    const selected = Array.from(checkboxes).filter(cb => cb.checked);
+    if(selected.length === 1){
+        const id = selected[0].value;
+        fetch(`/clients/${id}/edit/`)
+            .then(resp => resp.text())
+            .then(html => {
+                document.getElementById('client-form-container').innerHTML = html;
+                document.getElementById('modal-client-form').checked = true;
+            });
+    }
+});
+
+// Кнопка архивирования
+archiveBtn.addEventListener('click', () => {
+    const selectedIds = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.value);
+    fetch("/clients/archive/", {
+        method: "POST",
+        headers: {'X-CSRFToken': '{{ csrf_token }}', 'Content-Type': 'application/json'},
+        body: JSON.stringify({selected_ids: selectedIds})
+    }).then(() => location.reload());
+});
+</script>
+{% endblock %}
