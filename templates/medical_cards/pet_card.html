@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Медкарта питомца: {{ pet }}</h2>
+<p><b>Владелец:</b> {{ pet.client }}</p>
+
+<a href="{% url 'pets:detail' pet.id %}">Назад к питомцу</a>
+<hr>
+
+<ul>
+  {% for e in entries %}
+    <li>
+      <b>{{ e.created_at }}</b> — {{ e.entry_type }} — {{ e.text }}
+      <br>
+      <small>Автор: {{ e.author }} | Визит: {{ e.visit }}</small>
+    </li>
+  {% empty %}
+    <li>Записей медкарты пока нет.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

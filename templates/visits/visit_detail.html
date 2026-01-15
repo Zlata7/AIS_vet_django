@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Визит</h2>
+
+<p><b>Питомец:</b> {{ appointment.pet }}</p>
+<p><b>Клиент:</b> {{ appointment.pet.client.full_name }}</p>
+<p><b>Врач:</b> {{ appointment.vet }}</p>
+<p><b>Время:</b> {{ appointment.scheduled_from }} – {{ appointment.scheduled_to }}</p>
+<p><b>Статус записи:</b> {{ appointment.status }}</p>
+
+<div style="margin: 10px 0;">
+  <form method="post" action="{% url 'visits:start' visit.id %}" style="display:inline;">
+    {% csrf_token %}
+    <button type="submit">Начать визит</button>
+  </form>
+
+  <form method="post" action="{% url 'visits:close' visit.id %}" style="display:inline;">
+    {% csrf_token %}
+    <button type="submit">Завершить визит</button>
+  </form>
+
+  <a href="{% url 'appointments:list' %}">Назад к записям</a>
+</div>
+
+<hr>
+
+<h3>Данные визита</h3>
+<form method="post">
+  {% csrf_token %}
+  {{ visit_form.as_p }}
+  <button type="submit" name="save_visit">Сохранить визит</button>
+</form>
+
+<hr>
+
+<h3>Добавить запись в медкарту</h3>
+<form method="post">
+  {% csrf_token %}
+  {{ entry_form.as_p }}
+  <button type="submit" name="add_entry">Добавить запись</button>
+</form>
+
+<hr>
+
+<h3>Записи медкарты (по визиту)</h3>
+<ul>
+  {% for e in entries %}
+    <li>
+      <b>{{ e.entry_date }}</b> — {{ e.entry_type }} — {{ e.entry_text }}
+    </li>
+  {% empty %}
+    <li>Пока записей нет.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

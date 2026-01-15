@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}Кабинет ветеринара{% endblock %}
+
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Ваши приёмы на сегодня</h1>
+
+{% if appointments %}
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for app in appointments %}
+    <div class="card bg-base-100 shadow hover:shadow-lg transition">
+        <div class="card-body">
+            <h2 class="card-title">{{ app.pet.name }} ({{ app.pet.species }})</h2>
+            <p>Владелец: {{ app.pet.client.full_name }}</p>
+            <p>Время: {{ app.scheduled_from|date:"H:i" }} - {{ app.scheduled_to|date:"H:i" }}</p>
+            <div class="badge badge-info mt-2">{{ app.status }}</div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p>Сегодня приёмов нет</p>
+{% endif %}
+{% endblock %}

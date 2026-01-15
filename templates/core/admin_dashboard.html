@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Кабинет администратора{% endblock %}
+
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Кабинет администратора</h1>
+
+<div class="flex gap-4 mb-6">
+    <a href="{% url 'client_list' %}" class="btn btn-primary">Клиенты</a>
+    <a href="{% url 'pet_list' %}" class="btn btn-primary">Питомцы</a>
+    <a href="{% url 'appointments:list' %}" class="btn btn-primary">Записи на приём</a>
+</div>
+
+<h2 class="text-xl font-bold mb-2">Последние записи</h2>
+{% if appointments %}
+<div class="overflow-x-auto">
+    <table class="table w-full">
+        <thead>
+            <tr>
+                <th>Питомец</th>
+                <th>Владелец</th>
+                <th>Ветеринар</th>
+                <th>Дата/Время</th>
+                <th>Статус</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for app in appointments %}
+            <tr>
+                <td>{{ app.pet.name }}</td>
+                <td>{{ app.pet.client.full_name }}</td>
+                <td>
+                    {% if app.vet %}
+                        {{ app.vet.full_name }}
+                    {% else %}
+                        Не назначен
+                    {% endif %}
+                </td>
+                <td>{{ app.scheduled_from|date:"Y-m-d H:i" }}</td>
+                <td>{{ app.get_status_display }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p>Записей нет</p>
+{% endif %}
+{% endblock %}

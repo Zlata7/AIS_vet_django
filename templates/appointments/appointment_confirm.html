@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Подтверждение</h2>
+
+<p>
+  Запись: {{ appointment.pet }} ({{ appointment.pet.client }}) — {{ appointment.scheduled_from }}
+</p>
+
+<form method="post">
+  {% csrf_token %}
+  {% if action == "cancel" %}
+    <button type="submit">Отменить запись</button>
+  {% else %}
+    <button type="submit">Удалить запись</button>
+  {% endif %}
+  <a href="{% url 'appointments:list' %}">Назад</a>
+</form>
+{% endblock %}

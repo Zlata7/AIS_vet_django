@@ -1,0 +1,14 @@
+<form method="post" class="grid grid-cols-1 gap-3">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <input type="text" name="full_name" placeholder="ФИО" value="{{ form.full_name.value }}" class="input input-bordered w-full">
+    <input type="text" name="phone" placeholder="Телефон" value="{{ form.phone.value }}" class="input input-bordered w-full">
+    <input type="email" name="email" placeholder="Email" value="{{ form.email.value }}" class="input input-bordered w-full">
+    <input type="text" name="address" placeholder="Адрес" value="{{ form.address.value }}" class="input input-bordered w-full">
+    <textarea name="notes" placeholder="Заметки" class="textarea textarea-bordered w-full">{{ form.notes.value }}</textarea>
+
+    <div class="modal-action mt-2">
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <label for="modal-client-form" class="btn">Закрыть</label>
+    </div>
+</form>

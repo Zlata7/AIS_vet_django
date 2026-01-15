@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Записи на приём</h2>
+
+<form method="get" style="margin-bottom: 12px;">
+  <input type="text" name="q" placeholder="Поиск (питомец/клиент/телефон)" value="{{ request.GET.q }}">
+  <input type="date" name="from" value="{{ request.GET.from }}">
+  <input type="date" name="to" value="{{ request.GET.to }}">
+  <input type="text" name="status" placeholder="status" value="{{ request.GET.status }}">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+  <div class="flex flex-wrap items-center gap-2">
+    <button type="submit" class="btn btn-outline btn-sm">
+      Фильтр
+    </button>
+
+    <a href="{% url 'appointments:list' %}" class="btn btn-ghost btn-sm">
+      Сброс
+    </a>
+  </div>
+
+  <a href="{% url 'appointments:create' %}" class="btn btn-primary btn-sm">
+    Новая запись
+  </a>
+</div>
+</form>
+
+<table border="1" cellpadding="6" cellspacing="0">
+  <tr>
+    <th>Дата/время</th>
+    <th>Питомец</th>
+    <th>Клиент</th>
+    <th>Врач</th>
+    <th>Статус</th>
+    <th>Действия</th>
+  </tr>
+  {% for a in appointments %}
+  <tr>
+    <td>{{ a.scheduled_from }} – {{ a.scheduled_to }}</td>
+    <td>{{ a.pet }}</td>
+    <td>{{ a.pet.client }}</td>
+    <td>{{ a.vet }}</td>
+    <td>{{ a.status }}</td>
+    <td>
+      <a href="{% url 'appointments:edit' a.id %}">ред.</a>
+      <a href="{% url 'visits:create_from_appointment' a.id %}">визит</a>
+      <a href="{% url 'appointments:cancel' a.id %}">отмена</a>
+      <a href="{% url 'appointments:delete' a.id %}">удалить</a>
+    </td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="6">Записей нет</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}
